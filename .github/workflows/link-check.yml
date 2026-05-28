@@ -19,27 +19,41 @@ jobs:
 
       - name: Restore lychee cache
         id: restore-cache
-        uses: actions/cache/restore@v3
+        uses: actions/cache/restore@v4
         with:
           path: .lycheecache
           key: cache-lychee-${{ github.sha }}
           restore-keys: cache-lychee-
 
-      - name: Run lychee
-        id: lychee
+      - name: Run lychee (JSON report)
+        id: lychee-json
         uses: lycheeverse/lychee-action@v2
         with:
-          args: >
+          args: >-
             --config lychee.toml
             --cache
             --max-cache-age 7d
-            --format json --output report.json
-            --format markdown --output report.md
+            --format json
+            --output report.json
             @urls.txt
+          fail: false
+
+      - name: Run lychee (Markdown report)
+        id: lychee-md
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --config lychee.toml
+            --cache
+            --max-cache-age 7d
+            --format markdown
+            --output report.md
+            @urls.txt
+          fail: true
 
       - name: Save lychee cache
         if: always()
-        uses: actions/cache/save@v3
+        uses: actions/cache/save@v4
         with:
           path: .lycheecache
           key: ${{ steps.restore-cache.outputs.cache-primary-key }}
@@ -52,6 +66,7 @@ jobs:
           path: |
             report.json
             report.md
+          if-no-files-found: warn
 
       - name: Create issue if failed
         if: failure()
