@@ -33,9 +33,9 @@ jobs:
             --config lychee.toml
             --cache
             --max-cache-age 7d
-            --format json
-            --output report.json
             @urls.txt
+          format: json
+          output: report.json
           fail: false
 
       - name: Run lychee (Markdown report)
@@ -46,9 +46,9 @@ jobs:
             --config lychee.toml
             --cache
             --max-cache-age 7d
-            --format markdown
-            --output report.md
             @urls.txt
+          format: markdown
+          output: report.md
           fail: true
 
       - name: Save lychee cache
